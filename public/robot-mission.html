@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Robot Mission · Smart Medical-Waste Collection System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="stylesheet" href="/css/robot.css" />
+</head>
+<body>
+
+  <nav class="topnav">
+    <a href="/dashboard.html" class="topnav__brand">
+      <span class="topnav__brand-mark">MW</span>
+      MediWaste Ops
+    </a>
+    <div class="topnav__links">
+      <a href="/dashboard.html" class="topnav__link">Dashboard</a>
+      <a href="/robot-mission.html" class="topnav__link active">Robot Mission</a>
+      <a href="/history.html" class="topnav__link">History</a>
+    </div>
+    <div class="topnav__status">
+      <span class="dot dot--online" id="connectionDot"></span>
+      <span id="connectionLabel">Connecting…</span>
+    </div>
+  </nav>
+
+  <main class="page">
+
+    <div id="noMissionState" style="display:none;">
+      <div class="card" style="text-align:center; padding: var(--space-8);">
+        <h2>No active mission selected</h2>
+        <p>Request a waste collection from the dashboard to see the robot in action here.</p>
+        <a href="/dashboard.html" class="btn btn--primary" style="margin-top: var(--space-3);">Go to Dashboard</a>
+      </div>
+    </div>
+
+    <div id="missionState">
+      <div class="page__header">
+        <div>
+          <p class="page__eyebrow" id="missionIdLabel">Mission —</p>
+          <h1>Robot Mission Control</h1>
+        </div>
+      </div>
+
+      <div class="alert alert--danger" id="missionError"></div>
+
+      <div class="mission-layout">
+
+        <!-- LEFT: Hospital floor map -->
+        <div class="card map-card">
+          <div class="map-card__header">
+            <div class="card__title" style="margin-bottom:0;">Hospital Floor Map</div>
+          </div>
+          <div class="floor-map" id="floorMap">
+            <!-- Rooms and robot marker are injected by robot-mission.js -->
+          </div>
+        </div>
+
+        <!-- RIGHT: Mission info + workflow -->
+        <div class="grid" style="gap: var(--space-5);">
+
+          <div class="card">
+            <div class="mission-id" id="missionCode">Mission —</div>
+            <div class="mission-status-line">
+              <span class="badge badge--info" id="statusBadge">—</span>
+              <span class="mission-status-line__text" id="statusHeadline">Loading mission…</span>
+            </div>
+
+            <div class="mission-meta">
+              <div class="mission-meta-item">
+                <div class="mission-meta-item__label">Robot ID</div>
+                <div class="mission-meta-item__value" id="metaRobotId">—</div>
+              </div>
+              <div class="mission-meta-item">
+                <div class="mission-meta-item__label">Battery</div>
+                <div class="mission-meta-item__value" id="metaBattery">—</div>
+              </div>
+              <div class="mission-meta-item">
+                <div class="mission-meta-item__label">Current Location</div>
+                <div class="mission-meta-item__value" id="metaLocation">—</div>
+              </div>
+              <div class="mission-meta-item">
+                <div class="mission-meta-item__label">Destination</div>
+                <div class="mission-meta-item__value" id="metaDestination">—</div>
+              </div>
+            </div>
+
+            <div class="card__title">Mission Progress</div>
+            <ul class="progress-steps" id="progressSteps"></ul>
+          </div>
+
+          <!-- STEP 5: Waste identification upload -->
+          <div class="card" id="uploadCard" style="display:none;">
+            <div class="card__title">Waste Identification</div>
+            <p class="text-muted">Upload the image captured at the collection station.</p>
+            <div class="alert alert--danger" id="uploadError"></div>
+
+            <label class="upload-zone" id="uploadZone">
+              <img id="uploadPreview" class="upload-preview" alt="Waste preview" />
+              <div id="uploadPrompt">
+                <div style="font-size:28px; margin-bottom:8px;">📷</div>
+                <div style="font-weight:600;">Choose Image</div>
+                <div class="text-muted" style="font-size:12.5px; margin-top:4px;">
+                  Represents the frame the robot's onboard camera captured
+                </div>
+              </div>
+              <input type="file" id="wasteImageInput" accept="image/*" />
+            </label>
+
+            <button class="btn btn--primary btn--block mt-4" id="analyzeBtn" disabled>
+              Analyze Waste
+            </button>
+          </div>
+
+          <!-- STEP 6: Analyzing spinner -->
+          <div class="card" id="analyzingCard" style="display:none; text-align:center;">
+            <div class="card__title" style="justify-content:center;">AI Classification</div>
+            <p class="mono" style="color: var(--clinical-teal);">Analyzing waste image…</p>
+          </div>
+
+          <!-- Classification result -->
+          <div class="card" id="resultCard" style="display:none;">
+            <div class="card__title">Detected Waste</div>
+            <div class="result-card">
+              <div class="result-card__swatch" id="resultSwatch"></div>
+              <div>
+                <div class="result-card__type" id="resultType">—</div>
+                <div class="result-card__detail" id="resultDetail">—</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- STEP 10: Segregation animation -->
+          <div class="card" id="segregatingCard" style="display:none;">
+            <div class="card__title">Segregation In Progress</div>
+            <div class="compartment-rig">
+              <div class="compartment-chute">
+                <div class="waste-packet" id="wastePacket"></div>
+              </div>
+              <div class="compartments">
+                <div class="compartment compartment--red" data-category="Red">RED BIN</div>
+                <div class="compartment compartment--yellow" data-category="Yellow">YELLOW BIN</div>
+                <div class="compartment compartment--white" data-category="White">WHITE BIN</div>
+                <div class="compartment compartment--blue" data-category="Blue">BLUE BIN</div>
+              </div>
+              <div class="sorting-label" id="sortingLabel">Sorting mechanism rotating…</div>
+            </div>
+          </div>
+
+          <!-- STEP 12: Completion -->
+          <div class="card completion-banner" id="completeCard" style="display:none;">
+            <div class="completion-banner__icon">✓</div>
+            <h2>Collection Completed</h2>
+            <p id="completionSummary" class="text-muted">Waste segregated and logged.</p>
+            <a href="/dashboard.html" class="btn btn--primary">Return to Dashboard</a>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="/js/robot-mission.js"></script>
+</body>
+</html>

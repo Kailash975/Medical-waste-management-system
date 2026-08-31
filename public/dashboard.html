@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard · Smart Medical-Waste Collection System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="stylesheet" href="/css/dashboard.css" />
+</head>
+<body>
+
+  <nav class="topnav">
+    <a href="/dashboard.html" class="topnav__brand">
+      <span class="topnav__brand-mark">MW</span>
+      MediWaste Ops
+    </a>
+    <div class="topnav__links">
+      <a href="/dashboard.html" class="topnav__link active">Dashboard</a>
+      <a href="/robot-mission.html" class="topnav__link">Robot Mission</a>
+      <a href="/history.html" class="topnav__link">History</a>
+    </div>
+    <div class="topnav__status">
+      <span class="dot dot--online" id="connectionDot"></span>
+      <span id="connectionLabel">Connecting…</span>
+    </div>
+  </nav>
+
+  <main class="page">
+    <div class="page__header">
+      <div>
+        <p class="page__eyebrow">Live Monitoring</p>
+        <h1>Waste Collection Dashboard</h1>
+      </div>
+    </div>
+
+    <div class="alert alert--danger" id="dashboardError"></div>
+
+    <div class="grid grid--2col mt-4">
+      <!-- LEFT COLUMN -->
+      <div class="grid" style="gap: var(--space-5);">
+
+        <div class="card">
+          <div class="card__title">Robot Status</div>
+          <div id="robotCard" class="skeleton">Loading robot status…</div>
+        </div>
+
+        <div class="grid grid--stats">
+          <div class="card stat-card">
+            <div class="stat-card__label">Total Collections</div>
+            <div class="stat-card__value" id="statTotal">–</div>
+          </div>
+          <div class="card stat-card">
+            <div class="stat-card__label">Completed Today</div>
+            <div class="stat-card__value" id="statToday">–</div>
+          </div>
+          <div class="card stat-card">
+            <div class="stat-card__label">Pending Missions</div>
+            <div class="stat-card__value" id="statPending">–</div>
+          </div>
+          <div class="card stat-card">
+            <div class="stat-card__label">Total Waste Collected</div>
+            <div class="stat-card__value" id="statWeight">– <small>kg</small></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card__title">Recent Collections</div>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Mission</th>
+                  <th>Location</th>
+                  <th>Waste Type</th>
+                  <th>Category</th>
+                  <th>Robot</th>
+                  <th>Time</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="recentTableBody">
+                <tr class="empty-row"><td colspan="7">Loading…</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT COLUMN -->
+      <div class="grid" style="gap: var(--space-5);">
+
+        <div class="card">
+          <div class="card__title">Request Collection</div>
+          <div class="alert alert--danger" id="requestError"></div>
+          <form class="request-form" id="requestForm">
+            <div class="field">
+              <label for="locationSelect">Location</label>
+              <select id="locationSelect" required>
+                <option value="ICU">ICU</option>
+                <option value="Lab">Lab</option>
+                <option value="OT">OT</option>
+                <option value="Pharmacy">Pharmacy</option>
+                <option value="Ward-A">Ward A</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="stationSelect">Collection Station</label>
+              <select id="stationSelect" required>
+                <option value="ICU-01">ICU-01</option>
+                <option value="LAB-01">LAB-01</option>
+                <option value="OT-01">OT-01</option>
+                <option value="PHM-01">PHM-01</option>
+                <option value="WA-01">WA-01</option>
+              </select>
+            </div>
+            <button type="submit" class="btn btn--primary btn--block" id="requestBtn">
+              Request Collection
+            </button>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card__title">Waste by Category</div>
+          <div class="category-breakdown" id="categoryBreakdown">
+            <p class="text-muted mb-0">No completed collections yet.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="/js/dashboard.js"></script>
+</body>
+</html>

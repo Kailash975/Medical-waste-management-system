@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>History · Smart Medical-Waste Collection System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+
+  <nav class="topnav">
+    <a href="/dashboard.html" class="topnav__brand">
+      <span class="topnav__brand-mark">MW</span>
+      MediWaste Ops
+    </a>
+    <div class="topnav__links">
+      <a href="/dashboard.html" class="topnav__link">Dashboard</a>
+      <a href="/robot-mission.html" class="topnav__link">Robot Mission</a>
+      <a href="/history.html" class="topnav__link active">History</a>
+    </div>
+    <div class="topnav__status">
+      <span class="dot dot--online" id="connectionDot"></span>
+      <span id="connectionLabel">Connecting…</span>
+    </div>
+  </nav>
+
+  <main class="page">
+    <div class="page__header">
+      <div>
+        <p class="page__eyebrow">Digital Traceability Log</p>
+        <h1>Collection History</h1>
+      </div>
+      <div class="field" style="margin-bottom:0; min-width:200px;">
+        <select id="statusFilter">
+          <option value="">All statuses</option>
+          <option value="COMPLETED">Completed</option>
+          <option value="FAILED">Failed</option>
+          <option value="REQUESTED">Requested</option>
+          <option value="DISPATCHED">Dispatched</option>
+          <option value="TRAVELLING">Travelling</option>
+          <option value="ARRIVED">Arrived</option>
+          <option value="WAITING_FOR_IMAGE">Waiting for image</option>
+          <option value="ANALYZING">Analyzing</option>
+          <option value="CLASSIFIED">Classified</option>
+          <option value="SEGREGATING">Segregating</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Mission</th>
+              <th>Location</th>
+              <th>Station</th>
+              <th>Waste Type</th>
+              <th>Category</th>
+              <th>Weight</th>
+              <th>Robot</th>
+              <th>Requested</th>
+              <th>Completed</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="historyTableBody">
+            <tr class="empty-row"><td colspan="10">Loading…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <script src="/js/history.js"></script>
+</body>
+</html>

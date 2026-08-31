@@ -1,0 +1,428 @@
+/* =========================================================
+   Robot mission page
+   ========================================================= */
+
+.mission-layout {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: var(--space-5);
+  align-items: start;
+}
+
+@media (max-width: 960px) {
+  .mission-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* --- Hospital floor map --- */
+
+.map-card {
+  padding: 0;
+  overflow: hidden;
+}
+
+.map-card__header {
+  padding: var(--space-4) var(--space-5) 0;
+}
+
+.floor-map {
+  position: relative;
+  width: 100%;
+  height: 420px;
+  margin-top: var(--space-4);
+  background:
+    linear-gradient(var(--border) 1px, transparent 1px) 0 0 / 40px 40px,
+    linear-gradient(90deg, var(--border) 1px, transparent 1px) 0 0 / 40px 40px,
+    var(--mist);
+}
+
+.room {
+  position: absolute;
+  border: 1.5px solid var(--border-strong);
+  background: var(--card);
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-start;
+  padding: 6px 10px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ink-soft);
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
+}
+
+.room.is-active-destination {
+  border-color: var(--clinical-teal);
+  background: var(--clinical-teal-light);
+  color: var(--clinical-teal-dark);
+}
+
+.room.is-active-destination::after {
+  content: '';
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--clinical-teal);
+  box-shadow: 0 0 0 4px var(--clinical-teal-light);
+}
+
+.corridor-path {
+  position: absolute;
+  stroke: var(--border-strong);
+  stroke-width: 3;
+  stroke-dasharray: 6 6;
+  fill: none;
+}
+
+.corridor-path.is-travelled {
+  stroke: var(--clinical-teal);
+  stroke-dasharray: none;
+}
+
+.robot-marker {
+  position: absolute;
+  width: 30px;
+  height: 30px;
+  margin-left: -15px;
+  margin-top: -15px;
+  border-radius: 50%;
+  background: var(--clinical-teal);
+  border: 3px solid var(--card);
+  box-shadow: 0 2px 8px rgba(15, 110, 94, 0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  transition: left 0.4s linear, top 0.4s linear;
+  z-index: 10;
+}
+
+.robot-marker::before {
+  content: '';
+  position: absolute;
+  inset: -8px;
+  border-radius: 50%;
+  border: 2px solid var(--clinical-teal);
+  opacity: 0;
+}
+
+.robot-marker.is-moving::before {
+  opacity: 0.5;
+  animation: pulse-ring 1.2s ease-out infinite;
+}
+
+@keyframes pulse-ring {
+  0% {
+    transform: scale(0.8);
+    opacity: 0.6;
+  }
+  100% {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+}
+
+/* --- Mission info panel --- */
+
+.mission-id {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+
+.mission-status-line {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: var(--space-2) 0 var(--space-4);
+}
+
+.mission-status-line__text {
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.mission-meta {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+  margin-bottom: var(--space-5);
+}
+
+.mission-meta-item {
+  background: var(--mist);
+  border-radius: var(--radius-sm);
+  padding: var(--space-3);
+}
+
+.mission-meta-item__label {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ink-soft);
+  margin-bottom: 2px;
+}
+
+.mission-meta-item__value {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+/* --- Segmented progress steps (the "instrument panel" signature) --- */
+
+.progress-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.progress-step {
+  position: relative;
+  display: flex;
+  gap: var(--space-3);
+  padding-bottom: var(--space-4);
+}
+
+.progress-step:last-child {
+  padding-bottom: 0;
+}
+
+.progress-step::before {
+  content: '';
+  position: absolute;
+  left: 11px;
+  top: 26px;
+  bottom: 0;
+  width: 2px;
+  background: var(--border);
+}
+
+.progress-step:last-child::before {
+  display: none;
+}
+
+.progress-step.is-complete::before {
+  background: var(--clinical-teal);
+}
+
+.progress-step__marker {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 2px solid var(--border-strong);
+  background: var(--card);
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink-soft);
+  z-index: 1;
+  transition: all 0.25s ease;
+}
+
+.progress-step.is-complete .progress-step__marker {
+  background: var(--clinical-teal);
+  border-color: var(--clinical-teal);
+  color: #fff;
+}
+
+.progress-step.is-active .progress-step__marker {
+  border-color: var(--clinical-teal);
+  color: var(--clinical-teal);
+  animation: step-glow 1.4s ease-in-out infinite;
+}
+
+@keyframes step-glow {
+  0%, 100% { box-shadow: 0 0 0 0 var(--clinical-teal-light); }
+  50% { box-shadow: 0 0 0 6px var(--clinical-teal-light); }
+}
+
+.progress-step__label {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ink-soft);
+  padding-top: 2px;
+}
+
+.progress-step.is-complete .progress-step__label,
+.progress-step.is-active .progress-step__label {
+  color: var(--ink);
+}
+
+/* --- Waste identification upload --- */
+
+.upload-zone {
+  border: 2px dashed var(--border-strong);
+  border-radius: var(--radius-md);
+  padding: var(--space-6);
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.upload-zone:hover {
+  border-color: var(--clinical-teal);
+  background: var(--clinical-teal-light);
+}
+
+.upload-zone input {
+  display: none;
+}
+
+.upload-preview {
+  max-width: 100%;
+  max-height: 160px;
+  border-radius: var(--radius-sm);
+  margin-bottom: var(--space-3);
+  display: none;
+}
+
+.upload-preview.is-visible {
+  display: inline-block;
+}
+
+/* --- Classification result --- */
+
+.result-card {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--clinical-teal-light);
+  border: 1px solid var(--border);
+}
+
+.result-card__swatch {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-sm);
+  flex-shrink: 0;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+.result-card__type {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 16px;
+}
+
+.result-card__detail {
+  font-size: 13px;
+  color: var(--ink-soft);
+  font-family: var(--font-mono);
+}
+
+/* --- Segregation compartment visualization --- */
+
+.compartment-rig {
+  text-align: center;
+  padding: var(--space-4) 0;
+}
+
+.compartment-chute {
+  width: 4px;
+  height: 40px;
+  background: var(--border-strong);
+  margin: 0 auto var(--space-2);
+  position: relative;
+  overflow: visible;
+}
+
+.waste-packet {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  background: var(--ink-soft);
+  opacity: 0;
+}
+
+.waste-packet.is-dropping {
+  animation: drop-packet 1.2s ease-in forwards;
+}
+
+@keyframes drop-packet {
+  0% { opacity: 1; top: -10px; }
+  70% { opacity: 1; }
+  100% { opacity: 0; top: 220px; }
+}
+
+.compartments {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-2);
+  max-width: 420px;
+  margin: 0 auto;
+}
+
+.compartment {
+  border-radius: var(--radius-sm);
+  padding: var(--space-3) var(--space-2);
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: rgba(0, 0, 0, 0.55);
+  border: 2px solid transparent;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.compartment.is-target {
+  border-color: var(--ink);
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-raised);
+}
+
+.compartment--red { background: var(--bin-red); color: #fff; }
+.compartment--yellow { background: var(--bin-yellow); color: #3a2a00; }
+.compartment--white { background: var(--bin-white); color: #33332c; }
+.compartment--blue { background: var(--bin-blue); color: #fff; }
+
+.sorting-label {
+  font-size: 13px;
+  color: var(--ink-soft);
+  margin-top: var(--space-3);
+  font-family: var(--font-mono);
+}
+
+/* --- Completion banner --- */
+
+.completion-banner {
+  text-align: center;
+  padding: var(--space-6);
+}
+
+.completion-banner__icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--success-bg);
+  color: var(--success);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto var(--space-4);
+  font-size: 26px;
+}
